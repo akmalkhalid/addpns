@@ -270,8 +270,10 @@ def build_plan(preset):
             ("hex3", board(Hex(3), 9, 1), 300_000, 45.0),
             ("connect4_5x4", board(ConnectFour(5, 4, 4), 40, 6), 200_000, 45.0),
             ("othello6_e10", board(Othello(6), 30, 26), 200_000, 45.0),
-            ("planning_5x5_B1_H8", plan(5, 1, 8, 40), 150_000, 45.0),
-            ("planning_5x5_B2_H8", plan(5, 2, 8, 40), 200_000, 45.0),
+            # Budgets as used for the published Table 7 (verified by re-running: each
+            # setting reproduces results/tt_ablation exactly, timing aside).
+            ("planning_5x5_B1_H8", plan(5, 1, 8, 40), 100_000, 45.0),
+            ("planning_5x5_B2_H8", plan(5, 2, 8, 40), 100_000, 45.0),
         ]
     if preset == "c4":
         # Above the brute-force minimax ceiling: soundness certified by
