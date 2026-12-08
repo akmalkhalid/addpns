@@ -43,11 +43,11 @@ pure standard library, so a fresh interpreter reproduces the results exactly.
 | `addpns/controller.py` | The lightweight online controller (λ from the table hit rate, R from the flip rate) and the contextual-bandit variant. |
 | `addpns/games.py` | Hex, Connect Four, Othello, and the synthetic AND/OR trees used as correctness ground truth. |
 | `addpns/planning.py` | The fault-tolerant planning domain and its instance generator. |
-| `addpns/run_ablation.py` | Board-game ablation (Table 3). |
-| `addpns/planning_benchmark.py` | Planning ablation (Table 4). |
-| `addpns/run_tt_ablation.py` | **New.** The controlled transposition-table comparison (Table 5) and the enlarged-instance study (Table 6). |
-| `results/original/` | Raw CSVs and reports behind Tables 3 and 4. |
-| `results/tt_ablation/` | Raw CSVs and reports behind Tables 5 and 6. |
+| `addpns/run_ablation.py` | Board-game ablation (Table 5). |
+| `addpns/planning_benchmark.py` | Planning ablation (Table 6). |
+| `addpns/run_tt_ablation.py` | **New.** The controlled transposition-table comparison (Table 7) and the enlarged-instance study (Table 8). |
+| `results/original/` | Raw CSVs and reports behind Tables 5 and 6. |
+| `results/tt_ablation/` | Raw CSVs and reports behind Tables 7 and 8. |
 
 ---
 
@@ -55,10 +55,10 @@ pure standard library, so a fresh interpreter reproduces the results exactly.
 
 | Table | Command |
 |---|---|
-| 3 (board games) | `python3 run_ablation.py --out ../results/original --workers 4` |
-| 4 (planning) | `python3 run_all.py --workers 4` (runs both halves; see `RUN_SETTINGS.md`) |
-| 5 (controlled TT comparison) | `python3 run_tt_ablation.py --preset c1 --out ../results/tt_ablation --workers 4` |
-| 6 (enlarged instances) | `python3 run_tt_ablation.py --preset c4 --out ../results/tt_ablation --workers 4` |
+| 5 (board games) | `python3 run_ablation.py --out ../results/original --workers 4` |
+| 6 (planning) | `python3 run_all.py --workers 4` (runs both halves; see `RUN_SETTINGS.md`) |
+| 7 (controlled TT comparison) | `python3 run_tt_ablation.py --preset c1 --out ../results/tt_ablation --workers 4` |
+| 8 (enlarged instances) | `python3 run_tt_ablation.py --preset c4 --out ../results/tt_ablation --workers 4` |
 
 All runs are seeded. `run_tt_ablation.py` caches results per instance, so an
 interrupted run resumes where it stopped; pass `--time-budget SECONDS` to stop
@@ -133,7 +133,7 @@ instances each:
 | B=2 | 2 | 8 | near the solvability threshold |
 | B=3 | 3 | 10 | hard, many instances unsolved within budget |
 
-Enlarged settings (Table 6): 6×6 with B=2, H=10; and 7×7 with B=3, H=12.
+Enlarged settings (Table 8): 6×6 with B=2, H=10; and 7×7 with B=3, H=12.
 
 **Features for the data-driven leaf model** (`FONDGrid.features`): a bias term,
 the fraction of the horizon remaining, closeness to the goal (1 − normalised
@@ -174,7 +174,7 @@ verdict. Two certificates are used:
    Every configuration that resolves an instance within budget must return the
    same verdict. `run_tt_ablation.py` reports the disagreement count for every
    domain and exits non-zero if any is found. Across the 116 enlarged instances
-   of Table 6 there were zero disagreements.
+   of Table 8 there were zero disagreements.
 
 A note on the node-sharing engine: its backup sweeps the DAG one depth layer at
 a time, which assumes all paths from the root to a state have the same length.
@@ -196,6 +196,14 @@ is not guaranteed to converge in the fewest sweeps in that case.
 - **Node ratios** — geometric means over instances that *both* configurations
   solved, with 95% bootstrap confidence intervals (2000 resamples) and a
   two-sided Wilcoxon signed-rank test.
+
+---
+
+## Changes in v1.1.1
+
+- `run_tt_ablation.py --preset c1`: the planning budgets are now 100,000 expansions for both B=1 and B=2, the values used for the published Table 7. With the earlier defaults (150,000 and 200,000), classical PNS solves more planning instances, which changes the "vs. classical PNS" ratios of those two rows; every ratio against PNS+TT is unaffected.
+- `results/tt_ablation/TT_ABLATION_c1.md` now reports all five Table 7 settings. Re-running the preset reproduces every CSV in that folder exactly, apart from timing.
+- Table numbers in this README follow the revised article (Tables 5–8).
 
 ---
 
